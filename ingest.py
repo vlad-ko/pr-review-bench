@@ -42,6 +42,8 @@ SCHEMA_PATH = TOOL_DIR / "schema.sql"
 # `sentry` and the bot login is `sentry[bot]`.
 # Greptile's GitHub App slug is `greptile-apps` (https://github.com/apps/greptile-apps),
 # so REST returns `greptile-apps[bot]` and GraphQL returns `greptile-apps`.
+# SuperReview's GitHub App slug is `super-review` (https://github.com/apps/super-review),
+# so REST returns `super-review[bot]` and GraphQL returns `super-review`.
 REVIEWER_NORMALIZE = {
     "cursor[bot]": "cursor",
     "cursor": "cursor",
@@ -51,6 +53,8 @@ REVIEWER_NORMALIZE = {
     "sentry": "seer",
     "greptile-apps[bot]": "greptile",
     "greptile-apps": "greptile",
+    "super-review[bot]": "super-review",
+    "super-review": "super-review",
 }
 
 # Set of normalized reviewer keys recognized as "AI reviewer" by the upsert
@@ -61,15 +65,16 @@ KNOWN_REVIEWERS = frozenset(REVIEWER_NORMALIZE.values())
 # Severity extraction — look for these tokens near the top of the body.
 SEVERITY_TOKENS = ["critical", "high", "major", "medium", "minor", "low"]
 
-# Greptile uses image-alt P0/P1/P2 badges instead of text severity tokens.
-# Map to the canonical severity vocabulary so cross-reviewer comparison
-# queries stay consistent. Parse the FIRST badge in the body — that's the
-# finding's own severity. P0 = critical, P1 = major, P2 = minor.
-GREPTILE_SEVERITY_RE = re.compile(r'alt="(P[0-2])"')
+# Greptile (P0-P2) and SuperReview (P0-P3) use image-alt P-level badges instead
+# of text severity tokens. Map to the canonical severity vocabulary so
+# cross-reviewer comparison queries stay consistent. Parse the FIRST badge in
+# the body — that's the finding's own severity.
+GREPTILE_SEVERITY_RE = re.compile(r'alt="(P[0-3])"')
 GREPTILE_SEVERITY_MAP = {
     "P0": "critical",
     "P1": "major",
     "P2": "minor",
+    "P3": "low",
 }
 
 # Conventional commit prefix regex (matches the repo's pr-title-check).
@@ -263,7 +268,7 @@ def extract_severity(body: str) -> str | None:
     return None
 
 
-_LEADING_BADGE_RE = re.compile(r'^<a[^>]*><img[^>]*></a>\s*')
+_LEADING_BADGE_RE = re.compile(r'^(?:(?:<a[^>]*><img[^>]*></a>|<img[^>]*>)(?:&nbsp;|\s)*)+')
 
 
 def extract_title(body: str) -> str:
