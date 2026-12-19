@@ -47,7 +47,7 @@ CREATE INDEX IF NOT EXISTS idx_commits_pr ON commits(pr_number, sequence);
 CREATE TABLE IF NOT EXISTS findings (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   pr_number   INTEGER NOT NULL REFERENCES prs(pr_number) ON DELETE CASCADE,
-  reviewer    TEXT NOT NULL,                       -- normalized: 'cursor' | 'coderabbitai' | 'seer' | 'greptile'
+  reviewer    TEXT NOT NULL,                       -- normalized: 'cursor' | 'coderabbitai' | 'seer' | 'greptile' | 'super-review'
   external_id TEXT NOT NULL,                       -- the reviewer's own comment ID (stable)
   commit_sha  TEXT,                                -- commit GitHub attributes this finding to at first capture
   severity    TEXT,                                -- low | minor | medium | major | high | critical | null
